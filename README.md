@@ -75,8 +75,8 @@ A successful validation exits with status `0` and prints a summary. Any validati
 The examples are headerless fragments without `OXT`, so use:
 
 ```bash
-python make_orient_com_IDs-sidechains.py pro-sequence.xyz --validate-only --allow-missing-oxt
-python make_orient_com_IDs-sidechains.py pro-sequence-corrected-test.xyz --validate-only --allow-missing-oxt
+python make_orient_com_IDs-sidechains.py example/pro-sequence.xyz --validate-only --allow-missing-oxt
+python make_orient_com_IDs-sidechains.py example/pro-sequence-corrected-test.xyz --validate-only --allow-missing-oxt
 ```
 
 The first file is expected to fail because it contains misordered PRO residues. The corrected file is expected to pass.
