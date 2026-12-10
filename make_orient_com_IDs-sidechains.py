@@ -48,8 +48,7 @@ AA_ATOM_ORDER = {
     "THR": ["N", "CA", "C", "O", "CB", "OG1", "CG2"],
     "TYR": ["N", "CA", "C", "O", "CB", "CG", "CD1", "CD2", "CE1", "CE2", "CZ", "OH"],
     "VAL": ["N", "CA", "C", "O", "CB", "CG1", "CG2"],
-    # Acetyl-lysine atom order observed in the supplied XYZ.
-    # NOTE: dict_mod.f90 currently has no active ALY_seq assignment.
+    # Acetyl-lysine atom order; keep synchronized with ALY_seq in dict_mod.f90.
     "ALY": ["N", "CA", "C", "O", "CB", "CG", "CD", "CE", "NZ", "CH", "OH", "CH3"],
 }
 
@@ -135,13 +134,6 @@ def validate_histone_atom_order(records, require_oxt=True, verbose=True):
                 continue
 
             expected = list(AA_ATOM_ORDER[resname])
-            if resname == "ALY":
-                errors.append(
-                    f"Residue type ALY has a Python validation sequence, but is not "
-                    f"enabled in dict_mod.f90 (ALY_seq assignment is commented out): "
-                    f"nucleosome={nuc}, molecule={mol}, residue_id={resid}. "
-                    f"The Fortran sequence table must be updated before MT conversion."
-                )
             if terminal and observed == expected + ["OXT"]:
                 n_oxt += 1
                 continue
