@@ -5,6 +5,8 @@
 This repository contains a Python utility for validating and preparing
 extended XYZ configurations produced by the SREV/AIGCPlus
 nucleosome-chain workflow for use by the molecular-theory (MT) program.
+Additional there is a Python utility to reorder an extended XYZ configuration.
+
 
 The main program is:
 
@@ -13,6 +15,10 @@ The main program is:
 Its responsibilities include validating histone atom identity, ordering,
 and grouping, and generating MT auxiliary input files from a
 configuration and nucleosome-center data.
+
+The repair program is:
+ 
+-   `reorder_histone_xyz.py`
 
 This repository is part of a scientific research workflow. Prefer small,
 reviewable, scientifically conservative changes.
