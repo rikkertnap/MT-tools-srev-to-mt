@@ -341,6 +341,29 @@ def find_overall_com_and_orientation(centers, orientation_ids):
     return overall_com, closest_nucl, orientation_triplet
 
 
+def find_configuration_com(records):
+    """Return the unweighted center of all site coordinates in records."""
+    if not records:
+        raise ValueError("No atom records available for configuration COM.")
+
+    nrecords = len(records)
+    return tuple(
+        sum(record["xyz"][axis] for record in records) / nrecords
+        for axis in range(3)
+    )
+
+
+def count_dna_content(records):
+    """Return the number of distinct DNA base pairs and DNA records."""
+    dna_records = [record for record in records if record["component"].lower() == "dna"]
+    base_pairs = {
+        (record["nucleosome"], record["bp"])
+        for record in dna_records
+        if record.get("bp") is not None
+    }
+    return len(base_pairs), len(dna_records)
+
+
 # ------------------------------------------------------------
 # Read extended XYZ files
 # ------------------------------------------------------------
@@ -382,6 +405,7 @@ def read_sites_xyz(filename):
                     "region": fields[8],
                     "molecule_id": int(fields[9]),
                     "residue_id": int(fields[10]),
+                    "bp": int(fields[12]) if len(fields) > 12 else None,
                     "nucleosome": int(fields[13]),
                 })
             if not records:
@@ -447,6 +471,11 @@ def read_sites_xyz(filename):
                 "molecule_id" : int(fields[columns["molecule_id"]]),
                 "residue_id": int(fields[columns["residue_id"]])
             }
+
+            if "bp" in columns:
+                record["bp"] = int(fields[columns["bp"]])
+            else:
+                record["bp"] = None
 
             records.append(record)
 
@@ -597,6 +626,9 @@ def make_dict_atom_id_to_segment_id(records):
 # ------------------------------------------------------------
 
 def convert(input_xyz, centers_xyz, output_dir,delta=0.65, padding=5):
+   
+    print("padding=",padding)
+    
 
     output_dir = Path(output_dir)
 
@@ -614,6 +646,7 @@ def convert(input_xyz, centers_xyz, output_dir,delta=0.65, padding=5):
     atom_id_to_segment_id = make_dict_atom_id_to_segment_id(records)
 
     total_atoms = len(records)
+    dna_base_pairs, dna_elements = count_dna_content(records)
 
     total_AAs = len({
         (record["molecule_id"], record["residue_id"])
@@ -735,6 +768,13 @@ def convert(input_xyz, centers_xyz, output_dir,delta=0.65, padding=5):
         find_overall_com_and_orientation(centers, orientation_ids)
     )
 
+    configuration_com = find_configuration_com(records)
+
+    print("\nWhole-configuration COM (unweighted mean of all site coordinates):")
+    print(f"  x = {configuration_com[0]:.6f}")
+    print(f"  y = {configuration_com[1]:.6f}")
+    print(f"  z = {configuration_com[2]:.6f}")
+
     print("\nOverall conformation COM:")
     print(f"  x = {overall_com[0]:.6f}")
     print(f"  y = {overall_com[1]:.6f}")
@@ -761,8 +801,8 @@ def convert(input_xyz, centers_xyz, output_dir,delta=0.65, padding=5):
     # 5. Estimate lattice dimensions
     # --------------------------------------------------------
 
-    delta = 0.65       # lattice spacing in nm
-    padding = 5        # additional lattice points
+    # delta = 0.65       # lattice spacing in nm
+    # padding = 5        # additional lattice points
 
     bounds, lengths, dimensions = estimate_lattice_dimensions(
         records, delta=delta, padding=padding
@@ -789,7 +829,11 @@ def convert(input_xyz, centers_xyz, output_dir,delta=0.65, padding=5):
     print("\nConversion completed.")
     print(f"Number of atoms:       {total_atoms}")
     print(f"Number of amino acids: {total_AAs}")
+    print(f"Number of DNA base pairs: {dna_base_pairs}")
+    print(f"Number of DNA elements:   {dna_elements}")
     print(f"Number of nucleosomes: {len(nucl_ids)}")
+    print(f"Number of chain elements: {dna_elements+total_AAs}")
+        
     print(f"Output directory:      {output_dir}")
 
 
@@ -819,6 +863,8 @@ if __name__ == "__main__":
                         help="Output directory (default: MT_input)")
 
     args = parser.parse_args()
+
+    print("args.padding=",args.padding)
 
     if args.validate_only:
         records = read_sites_xyz(args.input_xyz)

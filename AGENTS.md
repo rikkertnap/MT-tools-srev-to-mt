@@ -10,7 +10,7 @@ Additional there is a Python utility to reorder an extended XYZ configuration.
 
 The main program is:
 
--   `make_orient_com_IDs-sidechains.py`
+-   `make_MT_input.py`
 
 Its responsibilities include validating histone atom identity, ordering,
 and grouping, and generating MT auxiliary input files from a
@@ -69,7 +69,7 @@ wrong.
 ## Canonical amino-acid atom ordering
 
 The Python dictionary `AA_ATOM_ORDER` in
-`make_orient_com_IDs-sidechains.py` defines the effective atom order
+`make_MT_input.py.py` defines the effective atom order
 expected in the XYZ file by the MT reader.
 
 Important detail: the Fortran sequence definitions store `CA` before
@@ -177,16 +177,16 @@ After editing:
 1.  Run Python syntax validation, for example:
 
     ``` bash
-    python -m py_compile make_orient_com_IDs-sidechains.py
+    python -m py_compile make_MT_input.py
     ```
 
 2.  Run the small PRO regression checks:
 
     ``` bash
-    python make_orient_com_IDs-sidechains.py example/pro-sequence.xyz \
+    python make_MT_input.py example/pro-sequence.xyz \
         --validate-only --allow-missing-oxt
 
-    python make_orient_com_IDs-sidechains.py example/pro-sequence-corrected-test.xyz \
+    python make_MT_input.py.py example/pro-sequence-corrected-test.xyz \
         --validate-only --allow-missing-oxt
     ```
 
